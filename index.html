@@ -1,0 +1,201 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIYA AI Assistant</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;min-height:100vh;color:white;
+ font-family:Arial,sans-serif;
+ background:radial-gradient(circle at center,#123d59,#06111f 70%);
+ display:flex;justify-content:center;
+}
+.app{
+ width:100%;max-width:430px;min-height:100vh;
+ padding:25px 15px;
+ display:flex;flex-direction:column;
+ align-items:center;justify-content:space-around;
+}
+h1{letter-spacing:10px;color:#72eaff}
+.status{color:#9acbd8;font-size:13px}
+.avatar{
+ width:230px;height:280px;position:relative;
+ display:flex;align-items:center;justify-content:center;
+ border:1px solid #38c9e9;
+ border-radius:48%;
+ background:linear-gradient(145deg,#163f58,#071522);
+ box-shadow:0 0 45px #00cfff55;
+ animation:float 4s infinite ease-in-out;
+}
+.head{
+ width:145px;height:190px;
+ border-radius:48%;
+ background:linear-gradient(130deg,#f1c8aa,#b87969);
+ position:relative;
+}
+.hair{
+ position:absolute;top:-12px;left:-7px;
+ width:160px;height:85px;
+ border-radius:55% 55% 25% 25%;
+ background:#151522;
+}
+.eye{
+ position:absolute;top:83px;width:13px;height:8px;
+ border-radius:50%;background:#171a25;
+ animation:blink 5s infinite;
+}
+.left-eye{left:35px}
+.right-eye{right:35px}
+.nose{
+ position:absolute;top:99px;left:69px;
+ width:8px;height:19px;border-right:2px solid #a46f64;
+}
+.mouth{
+ position:absolute;top:137px;left:57px;
+ width:32px;height:5px;
+ border-radius:50%;background:#773f4a;
+}
+.talking .mouth{animation:talk .2s infinite alternate}
+.body{
+ position:absolute;bottom:-65px;
+ width:190px;height:95px;
+ border-radius:70px 70px 15px 15px;
+ background:linear-gradient(120deg,#dceaf0,#536c83);
+}
+.symbol{
+ position:absolute;bottom:18px;color:#00eaff;
+ font-size:23px;
+}
+.hands{
+ position:absolute;bottom:5px;width:100%;
+ display:flex;justify-content:space-between;
+}
+.hand{
+ width:42px;height:90px;border-radius:25px;
+ background:linear-gradient(#e6b99e,#a97868);
+ transform-origin:top center;
+}
+.gesture .left-hand{animation:leftMove 1s infinite alternate}
+.gesture .right-hand{animation:rightMove 1s infinite alternate}
+.controls{
+ display:flex;gap:10px;flex-wrap:wrap;
+ justify-content:center;
+}
+button{
+ border:1px solid #4edcf2;
+ background:#102e42;color:white;
+ padding:12px 16px;border-radius:25px;
+}
+#message{
+ min-height:35px;color:#a9eafa;text-align:center;
+}
+@keyframes float{50%{transform:translateY(-9px)}}
+@keyframes blink{
+ 0%,46%,50%,100%{transform:scaleY(1)}
+ 48%{transform:scaleY(.1)}
+}
+@keyframes talk{to{height:17px;width:25px}}
+@keyframes leftMove{to{transform:rotate(-35deg)}}
+@keyframes rightMove{to{transform:rotate(35deg)}}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+ <div>
+  <h1>SIYA</h1>
+  <div class="status">PERSONAL AI ASSISTANT • ONLINE</div>
+ </div>
+
+ <div class="avatar" id="avatar">
+  <div class="head">
+   <div class="hair"></div>
+   <div class="eye left-eye"></div>
+   <div class="eye right-eye"></div>
+   <div class="nose"></div>
+   <div class="mouth"></div>
+  </div>
+  <div class="body"></div>
+  <div class="symbol">✧</div>
+  <div class="hands">
+   <div class="hand left-hand"></div>
+   <div class="hand right-hand"></div>
+  </div>
+ </div>
+
+ <div id="message">नमस्ते! मैं SIYA हूँ।</div>
+
+ <div class="controls">
+  <button onclick="speak()">🔊 बोलो</button>
+  <button onclick="gesture()">👋 हाथ हिलाओ</button>
+  <button onclick="emotion('happy')">😊 खुश</button>
+  <button onclick="emotion('thinking')">🤔 सोचो</button>
+  <button onclick="listen()">🎤 सुनो</button>
+ </div>
+
+</div>
+
+<script>
+const avatar=document.getElementById("avatar");
+const message=document.getElementById("message");
+
+function speak(){
+ const text="नमस्ते! मैं SIYA हूँ। मैं आपकी पर्सनल AI असिस्टेंट हूँ।";
+ message.textContent=text;
+ avatar.classList.add("talking");
+
+ if("speechSynthesis" in window){
+  const speech=new SpeechSynthesisUtterance(text);
+  speech.lang="hi-IN";
+  speech.onend=()=>avatar.classList.remove("talking");
+  speechSynthesis.cancel();
+  speechSynthesis.speak(speech);
+ }else{
+  setTimeout(()=>avatar.classList.remove("talking"),2500);
+ }
+}
+
+function gesture(){
+ avatar.classList.toggle("gesture");
+ message.textContent="मैं हाथों से समझा रही हूँ!";
+}
+
+function emotion(type){
+ if(type==="happy"){
+  message.textContent="आपसे मिलकर अच्छा लगा!";
+  avatar.style.filter="brightness(1.2)";
+ }else{
+  message.textContent="एक पल, मैं सोच रही हूँ...";
+  avatar.style.filter="hue-rotate(15deg)";
+ }
+}
+
+function listen(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+
+ if(!SR){
+  message.textContent="Voice Recognition उपलब्ध नहीं है।";
+  return;
+ }
+
+ const recognition=new SR();
+ recognition.lang="hi-IN";
+
+ recognition.onresult=(e)=>{
+  message.textContent="आपने कहा: "+e.results[0][0].transcript;
+ };
+
+ recognition.onerror=()=>{
+  message.textContent="आवाज़ समझ नहीं आई। फिर कोशिश करें।";
+ };
+
+ recognition.start();
+}
+</script>
+</body>
+</html>
