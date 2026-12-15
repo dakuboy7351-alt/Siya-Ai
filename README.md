@@ -1,4 +1,4 @@
-# # SIYA AI
+# SIYA AI
 
 My Personal AI Assistant
 
@@ -18,4 +18,3 @@ Nothing Phone (3a)
 
 ## Developer
 SIYA AI Project
-My Personal AI Assistant - Voice + Touch
